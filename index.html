@@ -218,72 +218,6 @@ svg {
     opacity: 1;
   }
 }
-#order {
-  position: absolute;
-  bottom: 12.3%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fffae3;
-  border: 2.5px solid #622717;
-  border-radius: calc(4 * var(--u));
-  min-width: 55%;
-  max-width: 96%;
-  padding: calc(1.5 * var(--u)) calc(3 * var(--u));
-  box-shadow:
-    0 3px #ab4213,
-    0 6px 0 #94380e4d,
-    inset 0 -3px #ffd785;
-  white-space: nowrap;
-}
-#order strong {
-  font-size: calc(3.9 * var(--u));
-  display: block;
-  letter-spacing: 0.04em;
-}
-#order strong:before,
-#order strong:after {
-  content: '';
-  display: inline-block;
-  width: calc(4 * var(--u));
-  border-top: 2px solid #dc5325;
-  margin: 0 0.65em;
-  vertical-align: middle;
-}
-#order ul {
-  margin: calc(1 * var(--u)) 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  list-style: none;
-}
-#order li {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  font-size: calc(3.4 * var(--u));
-  font-weight: bold;
-  width: calc(13 * var(--u));
-  line-height: 1.25;
-}
-#order li svg {
-  width: calc(7.4 * var(--u));
-  height: calc(7.4 * var(--u));
-}
-#order.many {
-  width: 92%;
-  padding: calc(1.2 * var(--u)) calc(1 * var(--u));
-}
-#order.many li {
-  flex-direction: row;
-  justify-content: center;
-  width: 20%;
-  font-size: calc(3 * var(--u));
-}
-#order.many li svg {
-  width: calc(5.7 * var(--u));
-  height: calc(5.7 * var(--u));
-}
 #actions {
   position: absolute;
   bottom: 2.4%;
@@ -460,9 +394,6 @@ button:focus-visible {
   #glass {
     width: 61%;
   }
-  #order {
-    bottom: 13.2%;
-  }
 }
 @media (min-aspect-ratio: 1/1) {
   #actions {
@@ -474,17 +405,6 @@ button:focus-visible {
   #glass {
     bottom: 31.9%;
     max-width: 25vh;
-  }
-  #order {
-    bottom: 16%;
-    padding-block: 2px;
-  }
-  #order li svg {
-    width: 5vh;
-    height: 4vh;
-  }
-  #order li {
-    font-size: 2.1vh;
   }
   #tag {
     bottom: 37%;
@@ -539,18 +459,58 @@ button:focus-visible {
   #tag {
     bottom: 37%;
   }
+}
+
+/* A small receipt at the edge of the table, below the drink's name tag. */
+#order {
+  position: absolute;
+  left: 6%;
+  bottom: 19%;
+  width: 29%;
+  min-height: 44px;
+  padding: calc(1.2 * var(--u)) 0;
+  border: 2px solid #75331c;
+  border-radius: calc(2.5 * var(--u));
+  background: #fff5d8;
+  box-shadow: inset 0 -2px #ffd384, 0 2px 0 #8b341c;
+  color: #68321e;
+  transform: rotate(-5deg);
+  font-size: calc(3.05 * var(--u));
+  line-height: 1.3;
+}
+#order:active {
+  transform: rotate(-5deg) translateY(2px) scale(.97);
+}
+#order strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+#order strong:after {
+  content: '';
+  width: .38em;
+  height: .38em;
+  border: solid #ac4323;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin-left: .35em;
+}
+#order span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: .25em 0 0;
+  font-weight: bold;
+}
+#order svg {
+  width: calc(5.5 * var(--u));
+  height: calc(5.5 * var(--u));
+}
+@media (max-height: 520px) {
   #order {
-    bottom: 14%;
-  }
-  #order strong {
-    font-size: 12px;
-  }
-  #order li svg {
-    width: 5vh;
-    height: 4vh;
-  }
-  #order li {
-    font-size: 10px;
+    bottom: 18%;
+    min-height: 34px;
   }
 }
 </style>
@@ -875,7 +835,7 @@ const shopAudio = setupMusic()
     <div id="glass" role="img"></div>
     <div id="tag" aria-hidden="true"></div>
     <div id="sparks" aria-hidden="true"></div>
-    <div id="order"></div>
+    <button type="button" id="order" aria-haspopup="dialog" aria-controls="poster"></button>
     <div id="actions">
       <button id="sip" class="big" type="button">喝掉</button>
       <button id="like" class="big" type="button" aria-pressed="false" hidden>
@@ -2208,7 +2168,7 @@ function ready() {
   el('hearts').textContent = ''
   el('sip').hidden = el('sip').disabled = false
   el('sip').textContent = '喝掉'
-  el('photo').hidden = false
+  el('order').hidden = el('photo').hidden = false
   el('like').hidden = el('replay').hidden = true
   el('greeting').textContent = '好友请你喝一杯'
   el('tag').style.opacity = 1
@@ -2220,12 +2180,12 @@ function finish() {
   el('greeting').textContent = liked ? '谢谢喜欢！' : '喜欢这一杯吗？'
   el('like').setAttribute('aria-pressed', String(liked))
   el('sip').hidden = true
-  el('like').hidden = el('replay').hidden = el('photo').hidden = false
+  el('like').hidden = el('replay').hidden = el('order').hidden = el('photo').hidden = false
 }
 function sip() {
   if (phase !== 'ready') return
   phase = 'drinking'
-  el('sip').disabled = el('photo').hidden = true
+  el('sip').disabled = el('order').hidden = el('photo').hidden = true
   el('sip').textContent = '咕噜…'
   play('slurp')
   const start = performance.now()
@@ -2280,12 +2240,14 @@ function likeDrink() {
     hearts.appendChild(item)
   }
 }
+let photoTrigger
 function closePhoto() {
   el('poster').hidden = true
   el('gift').hidden = false
-  el('photo').focus()
+  photoTrigger.focus()
 }
-async function photo() {
+async function photo(event) {
+  photoTrigger = event.currentTarget
   const current = visit
   el('gift').hidden = true
   el('poster').hidden = false
@@ -2328,21 +2290,18 @@ async function openDrink() {
     document.title = title + ' · 好友请你喝一杯'
     el('glass').setAttribute('aria-label', title)
     el('rack').innerHTML = svg(can(recipe.base), '0 0 240 280')
-    el('order').className = flavorsUsed.length > 5 ? 'many' : ''
-    el('order').innerHTML =
-      '<strong>' +
-      colas[recipe.base] +
-      '</strong>' +
-      (flavorsUsed.length
-        ? '<ul>' +
-          flavorsUsed
-            .map((name) => {
-              const i = flavors.indexOf(name)
-              return '<li>' + svg(candy(i, i), '-24 -24 48 48') + name + '</li>'
-            })
-            .join('') +
-          '</ul>'
-        : '')
+    // Keep the counter ticket small. The original poster always shows the complete recipe.
+    const order = el('order')
+    order.setAttribute('aria-label', '查看完整配方，' + [colas[recipe.base], ...flavorsUsed].join('、'))
+    order.innerHTML = '<strong>' + colas[recipe.base] + '</strong>'
+    if (flavorsUsed.length) {
+      const preview = flavorsUsed.slice(0, 3).map((name) => {
+        const i = flavors.indexOf(name)
+        return svg(candy(i, i), '-24 -24 48 48')
+      })
+      const extra = flavorsUsed.length - preview.length
+      order.innerHTML += '<span>' + preview.join('') + (extra ? '+' + extra : '') + '</span>'
+    }
     if (document.fonts) await document.fonts.load('35px cute').catch(() => {})
     if (current !== visit) return
     el('tag').textContent = ''
@@ -2361,7 +2320,7 @@ async function openDrink() {
 el('sip').onclick = sip
 el('like').onclick = likeDrink
 el('replay').onclick = ready
-el('photo').onclick = photo
+el('order').onclick = el('photo').onclick = photo
 el('close').onclick = closePhoto
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !el('poster').hidden) closePhoto()
